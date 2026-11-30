@@ -4,25 +4,52 @@ function getYouTubeEmbedURL(url) {
         const videoUrl = new URL(url);
         let videoId = "";
 
-        if (videoUrl.hostname.includes("youtube.com")) {
+        const host = videoUrl.hostname.toLowerCase();
+
+        if (host === "youtube.com" || host === "www.youtube.com" || host === "m.youtube.com") {
             videoId = videoUrl.searchParams.get("v") || "";
-        } else if (videoUrl.hostname.includes("youtu.be")) {
+        } else if (host === "youtu.be") {
             videoId = videoUrl.pathname.replace("/", "");
         }
 
         if (!videoId) return "";
 
-        const embedUrl = new URL(`https://www.youtube.com/embed/${videoId}`);
+        if (!/^[A-Za-z0-9_-]{6,20}$/.test(videoId)) return "";
+
+        const embedUrl = new URL(`https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}`);
         embedUrl.searchParams.set("autoplay", "1");
         embedUrl.searchParams.set("playsinline", "1");
         embedUrl.searchParams.set("rel", "0");
 
         const startTime = videoUrl.searchParams.get("t");
         if (startTime) {
-            embedUrl.searchParams.set("start", startTime.replace("s", ""));
+            const seconds = parseInt(startTime, 10);
+            if (Number.isFinite(seconds) && seconds > 0) {
+                embedUrl.searchParams.set("start", String(seconds));
+            }
         }
 
         return embedUrl.toString();
+    } catch {
+        return "";
+    }
+}
+
+// Utility: only allow https links (blocks javascript:, data: etc.)
+function safeHttpsURL(url) {
+    try {
+        const parsed = new URL(url, window.location.href);
+        return parsed.protocol === "https:" ? parsed.href : "";
+    } catch {
+        return "";
+    }
+}
+
+// Utility: only allow media files from this site
+function safeLocalSrc(src) {
+    try {
+        const parsed = new URL(src, window.location.href);
+        return parsed.origin === window.location.origin ? parsed.href : "";
     } catch {
         return "";
     }
@@ -213,7 +240,9 @@ document.addEventListener("DOMContentLoaded", () => {
             // =========================
             if (card.dataset.images) {
                 try {
-                    const images = JSON.parse(card.dataset.images || "[]");
+                    const images = JSON.parse(card.dataset.images || "[]")
+                        .map(safeLocalSrc)
+                        .filter(Boolean);
 
                     const imageWrapper = document.querySelector(".modal-images-wrapper");
                     const modalThumbnails = document.getElementById("modal-thumbnails");
@@ -293,6 +322,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
 
                 showcase.forEach(item => {
+                    const src = safeLocalSrc(item.src);
+                    if (!src) return;
 
                     const wrapper = document.createElement("div");
                     wrapper.classList.add("showcase-item");
@@ -302,7 +333,9 @@ document.addEventListener("DOMContentLoaded", () => {
                     if (item.type === "video") {
                         media = document.createElement("video");
 
-                        media.src = item.src;
+                        media.src = src;
+                        media.setAttribute("controlslist", "nodownload");
+                        media.disablePictureInPicture = true;
                         media.autoplay = true;
                         media.loop = true;
                         media.muted = true;
@@ -316,8 +349,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
                     if (item.type === "gif" || item.type === "image") {
                         media = document.createElement("img");
-                        media.src = item.src;
+                        media.src = src;
                     }
+
+                    if (!media) return;
 
                     const title = document.createElement("p");
                     title.textContent = item.title || "";
@@ -338,8 +373,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (url.includes("youtube.com") || url.includes("youtu.be")) {
                     modalIframe.src = getYouTubeEmbedURL(url);
                     modalIframeWrapper.style.display = "block";
-                } else if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(url)) {
-                    modalVideo.src = url;
+                } else if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(url) && safeLocalSrc(url)) {
+                    modalVideo.src = safeLocalSrc(url);
                     modalVideo.style.display = "block";
                     modalVideo.play().catch(() => { });
                 }
@@ -382,7 +417,10 @@ document.addEventListener("DOMContentLoaded", () => {
                 btn.classList.add("btn");
                 btn.textContent = text;
 
-                btn.onclick = () => window.open(url, "_blank");
+                btn.onclick = () => {
+                    const safeUrl = safeHttpsURL(url);
+                    if (safeUrl) window.open(safeUrl, "_blank", "noopener,noreferrer");
+                };
 
                 return btn;
             }
@@ -414,6 +452,17 @@ document.addEventListener("DOMContentLoaded", () => {
             element.classList.toggle("active");
         });
     }
+
+    // =========================
+    // Discourage saving photos/videos (right-click "Save image as", dragging)
+    // =========================
+    document.addEventListener("contextmenu", e => {
+        if (e.target.closest("img, video")) e.preventDefault();
+    });
+
+    document.addEventListener("dragstart", e => {
+        if (e.target.closest("img, video")) e.preventDefault();
+    });
 
     toggleActiveOnClick(".profile-pic");
     toggleActiveOnClick(".logo img");
