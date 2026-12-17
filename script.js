@@ -425,6 +425,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 return btn;
             }
 
+            if (card.dataset.play)
+                modalButtons.appendChild(createButton("Play in Browser", card.dataset.play));
+
             if (card.dataset.itchio)
                 modalButtons.appendChild(createButton("View on Itch.io", card.dataset.itchio));
 
