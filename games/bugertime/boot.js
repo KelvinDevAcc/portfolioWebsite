@@ -1,4 +1,4 @@
-// Sets up the Emscripten Module before BugerTime.js loads (kept out of the html for the Content-Security-Policy)
+// Sets up the Emscripten Module before the game script loads (kept out of the html for the Content-Security-Policy)
 var statusEl = document.getElementById('status');
 var canvasEl = document.getElementById('canvas');
 canvasEl.addEventListener('click', function () { canvasEl.focus(); });
