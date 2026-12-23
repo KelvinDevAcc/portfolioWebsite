@@ -1,0 +1,33 @@
+html, body { margin: 0; height: 100%; background: #000; color: #ddd; font-family: system-ui, sans-serif; }
+body { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+header { position: fixed; top: 0; left: 0; right: 0; display: flex; gap: 16px; align-items: center;
+         padding: 10px 16px; font-size: 14px; color: #888; }
+header a { color: #ddd; text-decoration: none; }
+header a:hover { text-decoration: underline; }
+header button { margin-left: auto; padding: 4px 10px; font: inherit; color: #ddd; background: #222;
+                border: 1px solid #555; border-radius: 4px; cursor: pointer; }
+header button:hover { background: #333; }
+/* The game draws at 1270x720; the canvas scales to fit the window and keeps that shape */
+#canvas { display: block; width: min(96vw, calc((100vh - 110px) * 1270 / 720)); aspect-ratio: 1270 / 720;
+          image-rendering: pixelated; outline: none; background: #000; }
+#status { font-size: 14px; min-height: 1.2em; }
+#hint { font-size: 12px; color: #888; text-align: center; padding: 0 12px; }
+
+/* Fullscreen (see boot.js): only the game */
+:fullscreen header, :fullscreen #hint, :fullscreen #status:empty { display: none; }
+:fullscreen #canvas { width: min(100vw, calc(100vh * 1270 / 720)); }
+
+/* Phone or tablet (see boot.js): the canvas fills the screen, with the joystick and buttons on it */
+.touch, .touch body { overflow: hidden; overscroll-behavior: none; touch-action: none;
+                      -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.touch header { height: 40px; box-sizing: border-box; font-size: 13px; white-space: nowrap; }
+.touch header span { overflow: hidden; text-overflow: ellipsis; }
+.touch #hint { display: none; }
+.touch #canvas { position: fixed; left: 0; top: 40px; width: 100vw; height: calc(100vh - 40px); height: calc(100dvh - 40px);
+                 aspect-ratio: auto; image-rendering: auto; touch-action: none; }
+.touch #status { position: fixed; top: 45%; pointer-events: none; }
+@media (orientation: landscape) {
+  .touch header { display: none; }
+  .touch #canvas { top: 0; height: 100vh; height: 100dvh; }
+}
+.touch:fullscreen #canvas { top: 0; width: 100vw; height: 100vh; height: 100dvh; }
