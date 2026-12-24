@@ -55,6 +55,18 @@ function safeLocalSrc(src) {
     }
 }
 
+// Utility: count a click in GoatCounter (does nothing if it is blocked or not loaded)
+function countEvent(action, project) {
+    if (!window.goatcounter?.count) return;
+
+    const slug = (project || "unknown").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    window.goatcounter.count({
+        path: `${action}-${slug}`,
+        title: `${action}: ${project}`,
+        event: true
+    });
+}
+
 // Modal Elements
 const modal = document.getElementById("project-modal");
 const overlay = document.querySelector(".overlay");
@@ -228,6 +240,7 @@ document.addEventListener("DOMContentLoaded", () => {
         card.addEventListener("click", () => {
 
             lastFocused = document.activeElement;
+            countEvent("project-opened", card.dataset.title);
 
             clearModal();
 
@@ -412,30 +425,32 @@ document.addEventListener("DOMContentLoaded", () => {
             // =========================
             // Buttons
             // =========================
-            function createButton(text, url) {
+            function createButton(text, url, action) {
                 const btn = document.createElement("button");
                 btn.classList.add("btn");
                 btn.textContent = text;
 
                 btn.onclick = () => {
                     const safeUrl = safeHttpsURL(url);
-                    if (safeUrl) window.open(safeUrl, "_blank", "noopener,noreferrer");
+                    if (!safeUrl) return;
+                    countEvent(action, card.dataset.title);
+                    window.open(safeUrl, "_blank", "noopener,noreferrer");
                 };
 
                 return btn;
             }
 
             if (card.dataset.play)
-                modalButtons.appendChild(createButton("Play in Browser", card.dataset.play));
+                modalButtons.appendChild(createButton("Play in Browser", card.dataset.play, "play-clicked"));
 
             if (card.dataset.itchio)
-                modalButtons.appendChild(createButton("View on Itch.io", card.dataset.itchio));
+                modalButtons.appendChild(createButton("View on Itch.io", card.dataset.itchio, "itch-clicked"));
 
             if (card.dataset.github)
-                modalButtons.appendChild(createButton("View on GitHub", card.dataset.github));
+                modalButtons.appendChild(createButton("View on GitHub", card.dataset.github, "github-clicked"));
 
             if (card.dataset.webPage)
-                modalButtons.appendChild(createButton("View on WebPage", card.dataset.webPage));
+                modalButtons.appendChild(createButton("View on WebPage", card.dataset.webPage, "webpage-clicked"));
 
             // =========================
             // Show modal

@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- Security: only allow resources from this site and the few trusted CDNs/embeds below -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; font-src 'self' https://cdnjs.cloudflare.com; img-src 'self' data:; media-src 'self'; frame-src https://www.youtube-nocookie.com https://www.youtube.com; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; font-src 'self' https://cdnjs.cloudflare.com; img-src 'self' data: https://kelvindejong.goatcounter.com; media-src 'self'; frame-src https://www.youtube-nocookie.com https://www.youtube.com; connect-src 'self' https://kelvindejong.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <!-- Keep photos out of Google Images -->
     <meta name="robots" content="noimageindex">
@@ -23,6 +23,9 @@
     <link rel="stylesheet" href="styles.css">
 
     <script src="script.js" defer></script>
+
+    <!-- Visitor statistics (GoatCounter, no cookies; own copy of the script) -->
+    <script data-goatcounter="https://kelvindejong.goatcounter.com/count" src="analytics/count.js" defer></script>
 </head>
 
 <body>
@@ -188,7 +191,7 @@
 
                 <div class="cv-section">
                     <a href="images/CV/Kelvin_De_Jong_CV_Template (1).pdf" target="_blank" rel="noopener noreferrer"
-                        class="cv-button">
+                        class="cv-button" data-goatcounter-click="cv-opened" data-goatcounter-title="CV opened">
                         <i class="fa-solid fa-file-lines"></i>
                         My CV
                     </a>
@@ -220,7 +223,7 @@
 
                     <div class="cv-section">
                         <a href="images/CV/Kelvin_De_Jong_CV_Template (1).pdf" target="_blank" rel="noopener noreferrer"
-                            class="cv-button">
+                            class="cv-button" data-goatcounter-click="cv-opened" data-goatcounter-title="CV opened">
                             <i class="fa-solid fa-file-lines"></i>
                             My CV
                         </a>
